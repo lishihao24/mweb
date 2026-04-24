@@ -1,0 +1,582 @@
+<!DOCTYPE html>
+<!-- saved from url=(0049)file:///C:/Users/15822/CascadeProjects/index.html -->
+<html lang="zh-CN"><head><meta http-equiv="Content-Type" content="text/html; charset=UTF-8">
+    
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>李世豪 - 个人画布</title>
+    <style>
+        * { margin: 0; padding: 0; box-sizing: border-box; }
+
+        :root {
+            --canvas: #f5f0e8;
+            --sidebar: #ede8dc;
+            --card: #ffffff;
+            --accent: #4a7c59;
+            --accent-light: #6b9a7a;
+            --text: #2c3e2d;
+            --text-light: #5a7a5e;
+            --border: #d8d0c0;
+            --shadow: rgba(0,0,0,0.06);
+        }
+
+        body {
+            font-family: 'Georgia', 'Noto Serif SC', 'SimSun', serif;
+            background: var(--canvas);
+            color: var(--text);
+            min-height: 100vh;
+            display: flex;
+        }
+
+        /* Sidebar */
+        .sidebar {
+            width: 220px;
+            min-height: 100vh;
+            background: var(--sidebar);
+            border-right: 1px solid var(--border);
+            padding: 28px 20px;
+            position: fixed;
+            left: 0; top: 0; bottom: 0;
+            z-index: 100;
+            overflow-y: auto;
+        }
+
+        .sidebar-title {
+            font-size: 13px;
+            letter-spacing: 3px;
+            color: var(--text-light);
+            margin-bottom: 24px;
+            display: flex;
+            align-items: center;
+            gap: 8px;
+        }
+
+        .sidebar-title::before {
+            content: '';
+            width: 6px; height: 6px;
+            background: var(--accent);
+            border-radius: 50%;
+        }
+
+        .nav-list {
+            list-style: none;
+        }
+
+        .nav-item {
+            margin-bottom: 6px;
+        }
+
+        .nav-item a {
+            display: flex;
+            align-items: center;
+            gap: 10px;
+            padding: 10px 12px;
+            border-radius: 8px;
+            text-decoration: none;
+            color: var(--text-light);
+            font-size: 14px;
+            transition: all 0.25s ease;
+        }
+
+        .nav-item a::before {
+            content: '';
+            width: 5px; height: 5px;
+            border-radius: 50%;
+            background: var(--border);
+            transition: all 0.25s ease;
+        }
+
+        .nav-item a:hover {
+            background: rgba(74,124,89,0.08);
+            color: var(--text);
+        }
+
+        .nav-item a:hover::before {
+            background: var(--accent-light);
+        }
+
+        .nav-item a.active {
+            background: rgba(74,124,89,0.12);
+            color: var(--text);
+            font-weight: bold;
+        }
+
+        .nav-item a.active::before {
+            background: var(--accent);
+            width: 7px; height: 7px;
+        }
+
+        /* Eye in sidebar - Cute cartoon style */
+        .eye-box {
+            margin-top: 32px;
+            padding: 18px 14px;
+            background: var(--card);
+            border-radius: 16px;
+            text-align: center;
+            box-shadow: 0 2px 12px var(--shadow);
+        }
+
+        .eye-box p {
+            font-size: 12px;
+            color: var(--accent);
+            margin-bottom: 14px;
+            letter-spacing: 1px;
+            font-weight: bold;
+        }
+
+        .eye-wrap {
+            position: relative;
+            width: 56px; height: 56px;
+            margin: 0 auto;
+        }
+
+        .lash {
+            position: absolute;
+            width: 2px; height: 7px;
+            background: var(--accent);
+            border-radius: 2px;
+            z-index: 6;
+            opacity: 0.5;
+        }
+        .lash.l1 { top: 0; left: 12px; transform: rotate(-25deg); }
+        .lash.l2 { top: -2px; left: 50%; transform: translateX(-50%); }
+        .lash.l3 { top: 0; right: 12px; transform: rotate(25deg); }
+
+        .eye-lid-top, .eye-lid-bottom {
+            position: absolute;
+            left: 3px; right: 3px;
+            height: 12px;
+            background: var(--card);
+            border-radius: 50% 50% 0 0;
+            z-index: 5;
+            transition: height 0.15s ease;
+        }
+        .eye-lid-top { top: 0; border-bottom: 1.5px solid var(--accent); }
+        .eye-lid-bottom { bottom: 0; border-radius: 0 0 50% 50%; border-top: 1.5px solid var(--accent); }
+
+        .eye-wrap.blink .eye-lid-top,
+        .eye-wrap.blink .eye-lid-bottom { height: 26px; }
+
+        .eye {
+            width: 50px; height: 50px;
+            background: #fff;
+            border: 2px solid var(--accent);
+            border-radius: 50%;
+            position: relative;
+            margin: 0 auto;
+            overflow: hidden;
+            box-shadow: inset 0 0 12px rgba(74,124,89,0.05);
+        }
+
+        .pupil {
+            width: 16px; height: 16px;
+            background: var(--text);
+            border-radius: 50%;
+            position: absolute;
+            top: 50%; left: 50%;
+            transform: translate(-50%, -50%);
+            transition: transform 0.08s ease-out;
+        }
+
+        .pupil::before {
+            content: '';
+            width: 5px; height: 5px;
+            background: #fff;
+            border-radius: 50%;
+            position: absolute;
+            top: 3px; right: 4px;
+        }
+
+        .pupil::after {
+            content: '';
+            width: 3px; height: 3px;
+            background: #fff;
+            border-radius: 50%;
+            position: absolute;
+            bottom: 4px; left: 3px;
+            opacity: 0.5;
+        }
+
+        /* Main Canvas */
+        .main {
+            margin-left: 220px;
+            flex: 1;
+            padding: 40px 48px;
+            min-height: 100vh;
+        }
+
+        .canvas-header {
+            margin-bottom: 36px;
+        }
+
+        .canvas-header h1 {
+            font-size: 32px;
+            font-weight: bold;
+            letter-spacing: 4px;
+            color: var(--text);
+        }
+
+        .canvas-header p {
+            font-size: 14px;
+            color: var(--text-light);
+            margin-top: 6px;
+        }
+
+        /* Canvas Grid */
+        .canvas-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fill, minmax(280px, 1fr));
+            gap: 24px;
+            max-width: 1100px;
+        }
+
+        .card {
+            background: var(--card);
+            border-radius: 14px;
+            padding: 24px;
+            position: relative;
+            box-shadow: 0 3px 16px var(--shadow);
+            transition: all 0.3s ease;
+            text-decoration: none;
+            color: inherit;
+            display: block;
+        }
+
+        .card::before {
+            content: '';
+            position: absolute;
+            top: 0; left: 0; right: 0;
+            height: 4px;
+            background: var(--accent);
+            border-radius: 14px 14px 0 0;
+        }
+
+        .card:hover {
+            transform: translateY(-5px) rotate(0deg) !important;
+            box-shadow: 0 8px 30px rgba(0,0,0,0.1);
+        }
+
+        .card-title {
+            font-size: 18px;
+            font-weight: bold;
+            color: var(--text);
+            margin-bottom: 12px;
+            display: flex;
+            align-items: center;
+            gap: 8px;
+        }
+
+        .card-title .num {
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            width: 28px; height: 28px;
+            background: rgba(74,124,89,0.1);
+            color: var(--accent);
+            border-radius: 8px;
+            font-size: 13px;
+        }
+
+        .card-body {
+            font-size: 14px;
+            line-height: 1.8;
+            color: var(--text-light);
+        }
+
+        .card-body p { margin-bottom: 8px; }
+        .card-body strong { color: var(--text); }
+
+        /* Rotations for scattered feel */
+        .card:nth-child(1) { transform: rotate(-0.5deg); }
+        .card:nth-child(2) { transform: rotate(0.3deg); }
+        .card:nth-child(3) { transform: rotate(-0.3deg); }
+        .card:nth-child(4) { transform: rotate(0.6deg); }
+        .card:nth-child(5) { transform: rotate(-0.4deg); }
+        .card:nth-child(6) { transform: rotate(0.2deg); }
+
+        /* Large cards */
+        .card-wide {
+            grid-column: span 2;
+        }
+
+        .card-tall {
+            grid-row: span 2;
+        }
+
+        /* Profile card */
+        .profile-card {
+            display: flex;
+            gap: 20px;
+            align-items: flex-start;
+        }
+
+        .profile-avatar {
+            width: 72px; height: 72px;
+            background: var(--accent);
+            border-radius: 50%;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 32px;
+            color: #fff;
+            flex-shrink: 0;
+        }
+
+        .profile-info h2 {
+            font-size: 22px;
+            margin-bottom: 4px;
+        }
+
+        .profile-info p {
+            font-size: 13px;
+            color: var(--text-light);
+            margin-bottom: 10px;
+        }
+
+        .profile-tags {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 6px;
+        }
+
+        .tag {
+            font-size: 12px;
+            padding: 4px 10px;
+            background: rgba(74,124,89,0.08);
+            color: var(--accent);
+            border-radius: 6px;
+        }
+
+        /* Skill tags */
+        .skill-tags {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 8px;
+            margin-top: 8px;
+        }
+
+        .skill-tag {
+            font-size: 13px;
+            padding: 6px 14px;
+            background: rgba(74,124,89,0.08);
+            color: var(--text);
+            border-radius: 20px;
+            border: 1px solid rgba(74,124,89,0.15);
+        }
+
+        /* Metric badges */
+        .metrics {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 8px;
+            margin-top: 10px;
+        }
+
+        .metric {
+            font-size: 12px;
+            padding: 4px 10px;
+            background: rgba(74,124,89,0.1);
+            color: var(--accent);
+            border-radius: 6px;
+        }
+
+        /* Footer note */
+        .canvas-footer {
+            margin-top: 48px;
+            padding-top: 20px;
+            border-top: 1px dashed var(--border);
+            font-size: 12px;
+            color: var(--text-light);
+            text-align: center;
+        }
+
+        /* Mobile */
+        @media (max-width: 768px) {
+            .sidebar {
+                width: 100%;
+                position: relative;
+                min-height: auto;
+                border-right: none;
+                border-bottom: 1px solid var(--border);
+                padding: 16px;
+            }
+
+            .sidebar-title { margin-bottom: 12px; }
+
+            .nav-list {
+                display: flex;
+                flex-wrap: wrap;
+                gap: 6px;
+            }
+
+            .nav-item { margin: 0; }
+
+            .nav-item a {
+                padding: 6px 12px;
+                font-size: 13px;
+            }
+
+            .eye-box { display: none; }
+
+            .main {
+                margin-left: 0;
+                padding: 24px 20px;
+            }
+
+            .canvas-grid {
+                grid-template-columns: 1fr;
+            }
+
+            .card-wide { grid-column: span 1; }
+            .card-tall { grid-row: span 1; }
+
+            .profile-card {
+                flex-direction: column;
+                align-items: center;
+                text-align: center;
+            }
+        }
+    </style>
+</head>
+<body>
+    <aside class="sidebar">
+        <div class="sidebar-title">LAYERS</div>
+        <ul class="nav-list">
+            <li class="nav-item"><a href="file:///C:/Users/15822/CascadeProjects/index.html" class="active">🎨 画布总览</a></li>
+            <li class="nav-item"><a href="file:///C:/Users/15822/CascadeProjects/education.html">🏫 教育背景</a></li>
+            <li class="nav-item"><a href="file:///C:/Users/15822/CascadeProjects/internship.html">💼 实习经历</a></li>
+            <li class="nav-item"><a href="file:///C:/Users/15822/CascadeProjects/campus.html">🏆 校园经历</a></li>
+            <li class="nav-item"><a href="file:///C:/Users/15822/CascadeProjects/skills.html">🏅 技能奖项</a></li>
+        </ul>
+        <div class="eye-box">
+            <p>👋 你好呀</p>
+            <div class="eye-wrap" id="eyeWrap">
+                <div class="lash l1"></div>
+                <div class="lash l2"></div>
+                <div class="lash l3"></div>
+                <div class="eye-lid-top"></div>
+                <div class="eye" id="eye">
+                    <div class="pupil" id="pupil" style="transform: translate(calc(-50% + 7.32413px), calc(-50% - 3.21824px));"></div>
+                </div>
+                <div class="eye-lid-bottom"></div>
+            </div>
+        </div>
+    </aside>
+
+    <main class="main">
+        <div class="canvas-header">
+            <h1>李世豪</h1>
+            <p>英语笔译硕士 · 互联网运营/产品方向 · 用户洞察·内容运营·数据分析</p>
+        </div>
+
+        <div class="canvas-grid">
+            <!-- Profile Card -->
+            <a href="file:///C:/Users/15822/CascadeProjects/education.html" class="card card-wide">
+                <div class="profile-card">
+                    <div class="profile-avatar">李</div>
+                    <div class="profile-info">
+                        <h2>李世豪</h2>
+                        <p>西北大学 · 英语笔译硕士</p>
+                        <div class="profile-tags">
+                            <span class="tag">用户运营</span>
+                            <span class="tag">内容策划</span>
+                            <span class="tag">数据分析</span>
+                            <span class="tag">跨文化沟通</span>
+                        </div>
+                    </div>
+                </div>
+            </a>
+
+            <!-- Education Card -->
+            <a href="file:///C:/Users/15822/CascadeProjects/education.html" class="card">
+                <div class="card-title"><span class="num">01</span> 教育背景</div>
+                <div class="card-body">
+                    <p><strong>西北大学</strong> · 英语笔译硕士</p>
+                    <p><strong>西安邮电大学</strong> · 英语本科</p>
+                    <p>专业排名前 <strong>15%</strong></p>
+                </div>
+            </a>
+
+            <!-- Internship Card -->
+            <a href="file:///C:/Users/15822/CascadeProjects/internship.html" class="card card-tall">
+                <div class="card-title"><span class="num">02</span> 实习经历</div>
+                <div class="card-body">
+                    <p><strong>陕西历史博物馆</strong></p>
+                    <p>内容运营 &amp; 活动策划</p>
+                    <p>服务观众 <strong>1000+</strong> · 活动覆盖 <strong>2000+</strong></p>
+                    <p>用户分层 · 内容SOP · 活动全案</p>
+                </div>
+                <div class="metrics">
+                    <span class="metric">用户研究</span>
+                    <span class="metric">内容运营</span>
+                    <span class="metric">活动策划</span>
+                </div>
+            </a>
+
+            <!-- Campus Card -->
+            <a href="file:///C:/Users/15822/CascadeProjects/campus.html" class="card">
+                <div class="card-title"><span class="num">03</span> 校园经历</div>
+                <div class="card-body">
+                    <p><strong>新媒体运营 &amp; 活动策划</strong></p>
+                    <p>宣传覆盖全校 <strong>85%</strong> · 知晓率 <strong>90%</strong></p>
+                    <p>粉丝增长 <strong>300+</strong> · 阅读提升 <strong>2倍</strong></p>
+                    <p style="margin-top:8px"><strong>商务拓展 &amp; 项目管理</strong></p>
+                    <p>拉取赞助 <strong>8000</strong> 元 · 合作企业 <strong>5</strong> 家</p>
+                </div>
+            </a>
+
+            <!-- Skills Card -->
+            <a href="file:///C:/Users/15822/CascadeProjects/skills.html" class="card">
+                <div class="card-title"><span class="num">04</span> 技能 &amp; 奖项</div>
+                <div class="card-body">
+                    <p>Excel · SQL · ChatGPT · 竞品调研</p>
+                    <div class="skill-tags">
+                        <span class="skill-tag">数据分析</span>
+                        <span class="skill-tag">内容运营</span>
+                        <span class="skill-tag">专八良好</span>
+                        <span class="skill-tag">BETT一等奖</span>
+                    </div>
+                </div>
+            </a>
+
+            <!-- Contact Card -->
+            <div class="card">
+                <div class="card-title"><span class="num">✉</span> 联系我</div>
+                <div class="card-body">
+                    <p>📱 +86 18799065701</p>
+                    <p>📧 lishihao2424@163.com</p>
+                </div>
+            </div>
+        </div>
+
+        <div class="canvas-footer">
+            点击任意卡片查看详情 · 鼠标移动看看侧边栏的眼睛
+        </div>
+    </main>
+
+    <script>
+        const eye = document.getElementById('eye');
+        const pupil = document.getElementById('pupil');
+        const eyeWrap = document.getElementById('eyeWrap');
+
+        // Mouse follow
+        document.addEventListener('mousemove', (e) => {
+            const rect = eye.getBoundingClientRect();
+            const cx = rect.left + rect.width / 2;
+            const cy = rect.top + rect.height / 2;
+            const angle = Math.atan2(e.clientY - cy, e.clientX - cx);
+            const dist = Math.min(8, Math.hypot(e.clientX - cx, e.clientY - cy) / 10);
+            pupil.style.transform = `translate(calc(-50% + ${Math.cos(angle)*dist}px), calc(-50% + ${Math.sin(angle)*dist}px))`;
+        });
+
+        // Auto blink
+        function blink() {
+            eyeWrap.classList.add('blink');
+            setTimeout(() => eyeWrap.classList.remove('blink'), 180);
+        }
+        setInterval(() => {
+            if (Math.random() > 0.3) blink();
+        }, 3000 + Math.random() * 2000);
+    </script>
+
+
+</body></html>
